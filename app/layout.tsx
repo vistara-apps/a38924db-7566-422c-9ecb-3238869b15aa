@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Inter, Poppins } from 'next/font/google'
 import './globals.css'
+import { Providers } from '@/components/Providers'
 
 const inter = Inter({ 
   subsets: ['latin'],
@@ -14,9 +15,9 @@ const poppins = Poppins({
 })
 
 export const metadata: Metadata = {
-  title: 'CampusConnect Hub',
-  description: 'Connect, collaborate, and thrive in your campus community',
-  keywords: ['campus', 'networking', 'education', 'community', 'students'],
+  title: 'CampusConnect Hub - x402 Payments',
+  description: 'Connect, collaborate, and thrive in your campus community with x402 payment integration',
+  keywords: ['campus', 'networking', 'education', 'community', 'students', 'x402', 'payments', 'USDC', 'Base'],
   authors: [{ name: 'CampusConnect Team' }],
   viewport: 'width=device-width, initial-scale=1',
 }
@@ -29,9 +30,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${poppins.variable}`}>
       <body className="font-sans antialiased bg-gray-50 text-gray-900">
-        <div className="min-h-screen">
-          {children}
-        </div>
+        <Providers>
+          <div className="min-h-screen">
+            {children}
+          </div>
+        </Providers>
       </body>
     </html>
   )

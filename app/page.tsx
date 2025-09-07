@@ -11,9 +11,13 @@ import {
   BellIcon,
   MagnifyingGlassIcon,
   Bars3Icon,
-  XMarkIcon
+  XMarkIcon,
+  CreditCardIcon
 } from '@heroicons/react/24/outline'
 import { motion } from 'framer-motion'
+import { useAccount } from 'wagmi'
+import { WalletConnect } from '@/components/WalletConnect'
+import { X402PaymentForm } from '@/components/X402PaymentForm'
 
 const navigation = [
   { name: 'Dashboard', href: '#', current: true },
@@ -250,6 +254,118 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* x402 Payments Section */}
+      <section className="section-padding py-20 bg-white">
+        <div className="container-max">
+          <div className="text-center mb-16">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+            >
+              <div className="inline-flex items-center justify-center p-3 bg-blue-100 rounded-full mb-4">
+                <CreditCardIcon className="h-8 w-8 text-blue-600" />
+              </div>
+              <h2 className="text-3xl md:text-4xl font-display font-bold text-gray-900 mb-4">
+                x402 Payment Integration
+              </h2>
+              <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+                Experience seamless USDC payments on Base using the x402 protocol. 
+                Connect your wallet and start making secure, fast transactions.
+              </p>
+            </motion.div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+            {/* Wallet Connection / Payment Form */}
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+            >
+              <PaymentSection />
+            </motion.div>
+
+            {/* Features List */}
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6, delay: 0.4 }}
+              className="space-y-6"
+            >
+              <h3 className="text-2xl font-bold text-gray-900 mb-6">
+                x402 Payment Features
+              </h3>
+              
+              <div className="space-y-4">
+                <div className="flex items-start space-x-4">
+                  <div className="flex-shrink-0 w-6 h-6 bg-green-100 rounded-full flex items-center justify-center mt-1">
+                    <div className="w-2 h-2 bg-green-600 rounded-full"></div>
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-gray-900">Wagmi Integration</h4>
+                    <p className="text-gray-600">Built with wagmi useWalletClient for seamless wallet connectivity</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-start space-x-4">
+                  <div className="flex-shrink-0 w-6 h-6 bg-green-100 rounded-full flex items-center justify-center mt-1">
+                    <div className="w-2 h-2 bg-green-600 rounded-full"></div>
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-gray-900">USDC on Base</h4>
+                    <p className="text-gray-600">Native USDC support on Base network for fast, low-cost transactions</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-start space-x-4">
+                  <div className="flex-shrink-0 w-6 h-6 bg-green-100 rounded-full flex items-center justify-center mt-1">
+                    <div className="w-2 h-2 bg-green-600 rounded-full"></div>
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-gray-900">Transaction Confirmations</h4>
+                    <p className="text-gray-600">Real-time confirmation tracking with configurable confirmation requirements</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-start space-x-4">
+                  <div className="flex-shrink-0 w-6 h-6 bg-green-100 rounded-full flex items-center justify-center mt-1">
+                    <div className="w-2 h-2 bg-green-600 rounded-full"></div>
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-gray-900">Error Handling</h4>
+                    <p className="text-gray-600">Comprehensive error handling for all payment scenarios</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Network Info */}
+              <div className="mt-8 p-6 bg-gray-50 rounded-lg">
+                <h4 className="font-semibold text-gray-900 mb-4">Network Information</h4>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Network:</span>
+                    <span className="font-medium text-gray-900">Base</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Token:</span>
+                    <span className="font-medium text-gray-900">USDC</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Protocol:</span>
+                    <span className="font-medium text-gray-900">x402</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Confirmations:</span>
+                    <span className="font-medium text-gray-900">3 blocks</span>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
       {/* CTA Section */}
       <section className="section-padding py-20 bg-gradient-primary">
         <div className="container-max">
@@ -289,6 +405,64 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
+    </div>
+  )
+}
+
+function PaymentSection() {
+  const { isConnected } = useAccount()
+  const [paymentHistory, setPaymentHistory] = useState<string[]>([])
+
+  const handlePaymentSuccess = (hash: string) => {
+    setPaymentHistory(prev => [hash, ...prev])
+    console.log('Payment successful:', hash)
+  }
+
+  const handlePaymentError = (error: any) => {
+    console.error('Payment failed:', error)
+  }
+
+  return (
+    <div className="space-y-6">
+      {!isConnected ? (
+        <div className="bg-white rounded-lg shadow-lg p-6">
+          <WalletConnect />
+        </div>
+      ) : (
+        <X402PaymentForm
+          onPaymentSuccess={handlePaymentSuccess}
+          onPaymentError={handlePaymentError}
+        />
+      )}
+
+      {/* Payment History */}
+      {paymentHistory.length > 0 && (
+        <div className="bg-white rounded-lg shadow-lg p-6">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">
+            Recent Payments
+          </h3>
+          <div className="space-y-3">
+            {paymentHistory.slice(0, 3).map((hash, index) => (
+              <div key={hash} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                <div className="flex items-center space-x-3">
+                  <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                  <span className="text-sm font-mono text-gray-600">
+                    {hash.slice(0, 10)}...{hash.slice(-8)}
+                  </span>
+                </div>
+                <a
+                  href={`https://basescan.org/tx/${hash}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-blue-600 hover:text-blue-800"
+                >
+                  View →
+                </a>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
